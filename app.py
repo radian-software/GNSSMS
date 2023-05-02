@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 
+import dotenv
 import flask
 import twilio
+
+dotenv.load_dotenv()
 
 app = flask.Flask(__name__)
 
