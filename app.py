@@ -53,7 +53,11 @@ def submit_gnss_query(date):
     resp.raise_for_status()
     m = re.search(r'K4jobstatus\("([^"]+)"\)', resp.text)
     if not m:
-        raise Exception("Failed to parse K4jobstatus out of HTML response")
+        errmsg = "Failed to parse K4jobstatus out of HTML response"
+        m = re.search(r'(?s)"alert">[^<]+<span>([^<]+)', resp.text)
+        if m:
+            errmsg = m.group(1)
+        raise Exception(errmsg)
     return m.group(1)  # uuid
 
 
@@ -123,8 +127,11 @@ def route_invite():
 @app.route("/api/v0/twilio/inbound", methods=["POST"])
 def route_inbound():
     sig = flask.request.headers.get("X-Twilio-Signature", "")
-    if not twilio_validator.validate(
-        flask.request.url.replace("http://", "https://"), flask.request.form, sig
+    if (
+        not twilio_validator.validate(
+            flask.request.url.replace("http://", "https://"), flask.request.form, sig
+        )
+        and flask.request.form.get("AdminSecret", "") != os.environ["ADMIN_SECRET"]
     ):
         return "Unauthorized", 401
     from_number = flask.request.form["From"]
