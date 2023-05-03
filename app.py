@@ -76,7 +76,7 @@ def wait_for_gnss_query(uuid):
 
 
 def get_response_or_error(requestor_message):
-    probable_date = dateparser.parse(requestor_message)
+    probable_date = dateparser.parse(requestor_message, settings={"TIMEZONE": "UTC"})
     if not probable_date:
         return {"type": "text", "content": USAGE_INFO}
     uuid = submit_gnss_query(probable_date)
