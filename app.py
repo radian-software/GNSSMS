@@ -123,8 +123,9 @@ def route_invite():
 @app.route("/api/v0/twilio/inbound", methods=["POST"])
 def route_inbound():
     sig = flask.request.headers.get("X-Twilio-Signature", "")
-    if not twilio_validator.validate(flask.request.url, flask.request.form, sig):
-        print(flask.request.url, flask.request.form, sig)
+    if not twilio_validator.validate(
+        flask.request.url.replace("http://", "https://"), flask.request.form, sig
+    ):
         return "Unauthorized", 401
     from_number = flask.request.form["From"]
     to_number = flask.request.form["To"]
