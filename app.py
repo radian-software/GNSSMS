@@ -95,7 +95,7 @@ def send_message(to_number, our_number, msg):
         )
     elif msg["type"] == "image":
         twilio_client.messages.create(
-            to=to_number, from_=our_number, body=[msg["url"]]
+            to=to_number, from_=our_number, body=msg["url"]
         )  # fallback for if mms is broken
         twilio_client.messages.create(
             to=to_number, from_=our_number, media_url=[msg["url"]]
