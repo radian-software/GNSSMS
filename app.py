@@ -12,6 +12,7 @@ import dotenv
 import flask
 import requests
 import twilio.rest
+import twilio.request_validator
 
 dotenv.load_dotenv()
 
@@ -21,6 +22,11 @@ twilio_client = twilio.rest.Client(
     username=os.environ["TWILIO_KEY"],
     password=os.environ["TWILIO_SECRET"],
     account_sid=os.environ["TWILIO_SID"],
+)
+
+
+twilio_validator = twilio.request_validator.RequestValidator(
+    os.environ["TWILIO_AUTH_TOKEN"]
 )
 
 
@@ -105,7 +111,7 @@ def respond_to_request(requestor_number, our_number, requestor_message):
 @app.route("/api/v0/invite", methods=["POST"])
 def route_invite():
     j: typing.Any = flask.request.json
-    if j.get("secret") != os.environ["ADMIN_SECRET"]:
+    if j.get("secret", "") != os.environ["ADMIN_SECRET"]:
         return "Unauthorized", 401
     to_number = j["to_number"]
     from_number = j["from_number"]
@@ -116,6 +122,10 @@ def route_invite():
 
 @app.route("/api/v0/twilio/inbound", methods=["POST"])
 def route_inbound():
+    sig = flask.request.headers.get("X-Twilio-Signature", "")
+    if not twilio_validator.validate(flask.request.url, flask.request.form, sig):
+        print(flask.request.url, flask.request.form, sig)
+        return "Unauthorized", 401
     from_number = flask.request.form["From"]
     to_number = flask.request.form["To"]
     message_body = flask.request.form["Body"]
