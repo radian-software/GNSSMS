@@ -19,4 +19,5 @@ COPY app.py /src/
 
 RUN useradd -m -r -p! gnss
 USER gnss
+ENV PYTHONUNBUFFERED=1
 CMD ["gunicorn", "app:app", "--enable-stdio-inheritance", "--access-logfile=-", "--bind=0.0.0.0:8000"]
