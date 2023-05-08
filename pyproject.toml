@@ -4,7 +4,6 @@ version = "0.1.0"
 description = ""
 authors = ["Radon Rosborough <radon@intuitiveexplanations.com>"]
 readme = "README.md"
-packages = [{include = "gnss_reflections_sms_api"}]
 
 [tool.poetry.dependencies]
 python = "^3.10"
