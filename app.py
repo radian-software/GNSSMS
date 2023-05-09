@@ -6,6 +6,7 @@ import threading
 import time
 import typing
 
+import bs4
 import dateparser
 import datetime
 import dotenv
@@ -72,6 +73,17 @@ def wait_for_gnss_query(uuid):
         if status == "failed":
             return Exception("Queue processing returned failed result")
         result = j["result"]
+        if result == "None":
+            raise Exception(
+                bs4.BeautifulSoup(
+                    j.get(
+                        "result3",
+                        "An unknown error occurred while waiting for the results to become ready",
+                    )
+                )
+                .get_text()
+                .removeprefix("Result: ")
+            )
         if result:
             return result
         time.sleep(5)
