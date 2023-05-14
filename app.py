@@ -197,4 +197,4 @@ def route_tasker_response(uuid):
         return ("Not available yet, check back later", 404)
     if resp["type"] == "image":
         resp = {"type": "text", "content": resp["url"]}
-    return resp["content"], 200
+    return flask.jsonify(resp), 200
