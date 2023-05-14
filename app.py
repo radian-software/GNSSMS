@@ -178,8 +178,8 @@ def schedule_response_tasker(uuid, requestor_message):
 @app.route("/api/v0/tasker/inbound", methods=["POST"])
 def route_tasker_inbound():
     try:
-        message = flask.request.json["message"]  # type: ignore
-        assert message and isinstance(message, str)
+        message = flask.request.get_data().decode()
+        assert message
     except Exception:
         return "Bad request", 422
     uuid = str(uuid4())
@@ -197,4 +197,4 @@ def route_tasker_response(uuid):
         return ("Not available yet, check back later", 404)
     if resp["type"] == "image":
         resp = {"type": "text", "content": resp["url"]}
-    return flask.jsonify(resp)
+    return resp["content"], 200
